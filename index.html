@@ -22,15 +22,17 @@
   #title-section h2 { font-size: 3em; color: #ffd93d; text-shadow: 0 0 20px rgba(255,215,0,0.5); }
   #title-section .subtitle { font-size: 1.2em; color: #aaa; margin-top: 15px; }
 
-  /* ===== АБЗАЦЫ — УВЕЛИЧЕНЫ (шрифт, картинка, обводка) ===== */
+  /* ===== АБЗАЦЫ ===== */
   .story-section { background: linear-gradient(180deg, #1a0533, #0d1b3e); flex-direction: row; gap: 50px; padding: 80px 50px; align-items: center; }
   .story-section:nth-child(even) { flex-direction: row-reverse; }
-  .story-text { flex: 1; max-width: 680px; font-size: 1.45em; line-height: 1.95; color: #eee; background: rgba(255,255,255,0.07); padding: 40px; border-radius: 20px; border: 3px solid rgba(255,215,0,0.35); box-shadow: 0 0 30px rgba(255,215,0,0.15); }
+  .story-text { flex: 1; max-width: 620px; font-size: 1.45em; line-height: 1.95; color: #eee; background: rgba(255,255,255,0.07); padding: 40px; border-radius: 20px; border: 3px solid rgba(255,215,0,0.35); box-shadow: 0 0 30px rgba(255,215,0,0.15); }
   .story-text h3 { color: #ffd93d; margin-bottom: 20px; font-size: 1.7em; text-shadow: 0 0 10px rgba(255,215,0,0.4); }
   .story-text b { color: #6bcb77; font-size: 1.05em; }
   .story-text i { color: #4d96ff; }
-  .story-img { flex: 1; max-width: 640px; min-height: 440px; border-radius: 20px; overflow: hidden; box-shadow: 0 15px 50px rgba(0,0,0,0.6); border: 5px solid rgba(255,215,0,0.55); background: #111; display: flex; align-items: center; justify-content: center; }
-  .story-img img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 15px; }
+
+  /* ===== КАРТИНКИ — ОБРЕЗАНЫ (фикс. высота) ===== */
+  .story-img { flex: 1; max-width: 560px; height: 420px; border-radius: 20px; overflow: hidden; box-shadow: 0 15px 50px rgba(0,0,0,0.6); border: 5px solid rgba(255,215,0,0.55); background: #111; display: flex; align-items: center; justify-content: center; }
+  .story-img img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; border-radius: 15px; }
   .story-img img[src*="svg"] { object-fit: contain; padding: 20px; }
 
   #memo-section { background: linear-gradient(180deg, #0d1b3e, #1a0533); text-align: center; }
@@ -101,7 +103,7 @@
   @media (max-width: 768px) {
     .story-section, .story-section:nth-child(even) { flex-direction: column; }
     .story-text { font-size: 1.25em; }
-    .story-img { min-height: 300px; }
+    .story-img { height: 300px; max-width: 100%; }
     #welcome h1 { font-size: 2.2em; }
     .memo-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .memo-card { width: 78px; height: 78px; }
@@ -129,48 +131,33 @@
   <p style="color:#888; margin-top:20px;">by Nikita, Grade 5</p>
 </section>
 
-<!-- АБЗАЦ 1 — СТАРЫЙ текст, увеличенные шрифт/картинка/обводка -->
 <section class="story-section" id="para1">
   <div class="story-text">
     <h3>🎄 Decorating the House</h3>
     <p>Before Christmas and New Year, people <b>decorate</b> their houses. Last December we <i>put</i> a <b>Christmas tree</b> in the room. We <i>hung</i> <b>ornaments</b>, <b>tinsel</b> and <b>lights</b> on the tree. We <i>put</i> an <b>angel</b> on the top of the tree. Children <i>made</i> a <b>snowman</b> in the garden and <i>looked</i> at beautiful <b>snowflakes</b>. The room <i>was</i> fantastic!</p>
   </div>
   <div class="story-img">
-    <!-- ============================================================ -->
-    <!-- 📸 КАРТИНКА №1 — ДОМ С ГИРЛЯНДАМИ                            -->
-    <!-- Положи файл house.jpg в папку проекта — он вставится сам.     -->
-    <!-- ============================================================ -->
-    <img src="house.jpg" alt="Christmas house with lights" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22640%22 height=%22440%22><rect fill=%22%23111%22 width=%22640%22 height=%22440%22/><text x=%22320%22 y=%22190%22 text-anchor=%22middle%22 fill=%22%23ffd93d%22 font-size=%2238%22>📸 КАРТИНКА №1</text><text x=%22320%22 y=%22250%22 text-anchor=%22middle%22 fill=%22%23aaa%22 font-size=%2224%22>ДОМ С ГИРЛЯНДАМИ</text><text x=%22320%22 y=%22300%22 text-anchor=%22middle%22 fill=%22%23666%22 font-size=%2218%22>Положи house.jpg рядом с index.html</text></svg>'">
+    <img src="07779e7d-146c-4462-aa21-a628fda2d00a_image.png" alt="Christmas house with lights" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22560%22 height=%22420%22><rect fill=%22%23111%22 width=%22560%22 height=%22420%22/><text x=%22280%22 y=%22180%22 text-anchor=%22middle%22 fill=%22%23ffd93d%22 font-size=%2234%22>📸 КАРТИНКА №1</text><text x=%22280%22 y=%22230%22 text-anchor=%22middle%22 fill=%22%23aaa%22 font-size=%2220%22>ДОМ С ГИРЛЯНДАМИ</text></svg>'">
   </div>
 </section>
 
-<!-- АБЗАЦ 2 — СТАРЫЙ текст -->
 <section class="story-section" id="para2">
   <div class="story-text">
     <h3>🧦 Christmas Traditions</h3>
     <p>On Christmas Eve, children <i>hang</i> <b>stockings</b> over the <b>fireplace</b>. They <i>sing</i> <b>carols</b> and <i>pull</i> <b>crackers</b>. <b>Santa Claus</b> <i>comes</i> at <b>midnight</b> through the <b>chimney</b> with his <b>reindeer</b>. He <i>puts</i> <b>presents</b> into the stockings. Last Christmas Mike <i>lit</i> <b>candles</b> and the family <i>had</i> a traditional dinner with Christmas cake. It <i>was</i> yummy!</p>
   </div>
   <div class="story-img">
-    <!-- ============================================================ -->
-    <!-- 📸 КАРТИНКА №2 — РОЖДЕСТВЕНСКАЯ СВЕЧА                        -->
-    <!-- Положи файл candle.jpg в папку проекта — он вставится сам.    -->
-    <!-- ============================================================ -->
-    <img src="candle.jpg" alt="Christmas candle" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22640%22 height=%22440%22><rect fill=%22%23222%22 width=%22640%22 height=%22440%22/><text x=%22320%22 y=%22190%22 text-anchor=%22middle%22 fill=%22%23ffd93d%22 font-size=%2238%22>📸 КАРТИНКА №2</text><text x=%22320%22 y=%22250%22 text-anchor=%22middle%22 fill=%22%23aaa%22 font-size=%2224%22>РОЖДЕСТВЕНСКАЯ СВЕЧА</text><text x=%22320%22 y=%22300%22 text-anchor=%22middle%22 fill=%22%23666%22 font-size=%2218%22>Положи candle.jpg рядом с index.html</text></svg>'">
+    <img src="baeaea2a-ab80-4d5f-8f96-c9754306c74a_image.png" alt="Christmas candle" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22560%22 height=%22420%22><rect fill=%22%23222%22 width=%22560%22 height=%22420%22/><text x=%22280%22 y=%22180%22 text-anchor=%22middle%22 fill=%22%23ffd93d%22 font-size=%2234%22>📸 КАРТИНКА №2</text><text x=%22280%22 y=%22230%22 text-anchor=%22middle%22 fill=%22%23aaa%22 font-size=%2220%22>РОЖДЕСТВЕНСКАЯ СВЕЧА</text></svg>'">
   </div>
 </section>
 
-<!-- АБЗАЦ 3 — СТАРЫЙ текст -->
 <section class="story-section" id="para3">
   <div class="story-text">
     <h3>🎆 Last New Year</h3>
     <p>In Britain, people celebrate Christmas on the 25th of December. In Belarus, we celebrate New Year. Last year we <i>decorated</i> the tree, <i>watched</i> <b>fireworks</b> and <i>wished</i> <b>happiness</b> to our friends and relatives. We <i>got</i> <b>presents</b> from Ded Moroz. We <i>invited</i> friends to our party. We <i>had</i> a lot of fun! It <i>was</i> the best holiday!</p>
   </div>
   <div class="story-img">
-    <!-- ============================================================ -->
-    <!-- 📸 КАРТИНКА №3 — БУКЕТ ИЗ ЁЛКИ С ЛЕНТАМИ                     -->
-    <!-- Положи файл bouquet.jpg в папку проекта — он вставится сам.   -->
-    <!-- ============================================================ -->
-    <img src="bouquet.jpg" alt="Fir bouquet with ribbons" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22640%22 height=%22440%22><rect fill=%22%231a1a2e%22 width=%22640%22 height=%22440%22/><text x=%22320%22 y=%22190%22 text-anchor=%22middle%22 fill=%22%23ffd93d%22 font-size=%2238%22>📸 КАРТИНКА №3</text><text x=%22320%22 y=%22250%22 text-anchor=%22middle%22 fill=%22%23aaa%22 font-size=%2224%22>БУКЕТ ИЗ ЁЛКИ С ЛЕНТАМИ</text><text x=%22320%22 y=%22300%22 text-anchor=%22middle%22 fill=%22%23666%22 font-size=%2218%22>Положи bouquet.jpg рядом с index.html</text></svg>'">
+    <img src="d293bbda-a587-4a0f-b809-d0efbe8b7565_image.png" alt="Fir bouquet with ribbons" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22560%22 height=%22420%22><rect fill=%22%231a1a2e%22 width=%22560%22 height=%22420%22/><text x=%22280%22 y=%22180%22 text-anchor=%22middle%22 fill=%22%23ffd93d%22 font-size=%2234%22>📸 КАРТИНКА №3</text><text x=%22280%22 y=%22230%22 text-anchor=%22middle%22 fill=%22%23aaa%22 font-size=%2220%22>БУКЕТ ИЗ ЁЛКИ С ЛЕНТАМИ</text></svg>'">
   </div>
 </section>
 
@@ -193,7 +180,7 @@
 <section id="game-section">
   <h2>🎯 3D Quest: Christmas Maze</h2>
   <p class="game-desc">WASD — move | Shift — run | Ctrl — crouch | Space — jump | Mouse — look | E — pick up<br>
-  Спавн в развилке. Прямо — дом (лестница на крышу, доска на крышу коридора). Налево/направо — извилистые коридоры. Финал — комната с огромной ёлкой (вход через дыру в стене)!</p>
+  Спавн в развилке. Прямо — дом. Налево/направо — извилистые коридоры. Финал — комната с огромной ёлкой (вход через дыру в стене)!</p>
   <div id="game-container">
     <div id="crosshair"></div>
     <div id="interact-hint">Press <b>E</b> to pick up</div>
@@ -237,7 +224,7 @@
 </div>
 
 <script>
-/* ==================== ЗВУКИ ==================== */
+/* ЗВУКИ */
 const AudioCtx = window.AudioContext || window.webkitAudioContext;
 let audioCtx = null;
 function initAudio() { if (!audioCtx) audioCtx = new AudioCtx(); }
@@ -258,7 +245,7 @@ const sfx = {
   win: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playTone(f, 0.25, 'sine', 0.15), i * 150)),
 };
 
-/* ==================== СНЕГ ==================== */
+/* СНЕГ */
 (function createSnow() {
   const c = document.getElementById('snow-container');
   const f = ['❄', '❅', '❆', '•'];
@@ -274,7 +261,7 @@ const sfx = {
   }
 })();
 
-/* ==================== МЕМО (слова из Unit 4) ==================== */
+/* МЕМО */
 const MEMO_WORDS = [
   { emoji: '🎄', a: 'Christmas tree', b: 'ёлка' },
   { emoji: '🕯️', a: 'candle', b: 'свеча' },
@@ -370,9 +357,7 @@ function flipCard(index) {
 }
 startMemo('words');
 
-/* ================================================================
-   3D ИГРА — Christmas Maze
-================================================================ */
+/* 3D ИГРА */
 let scene, camera, renderer, clock;
 let items = [], collectedItems = new Set();
 let yaw = 0, pitch = 0;
