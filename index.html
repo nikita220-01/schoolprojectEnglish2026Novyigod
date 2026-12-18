@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 4: Special Days — Nikita's Project</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #0a0a2e; color: #fff; overflow-x: hidden; }
+  .snow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+  .snowflake { position: absolute; color: #fff; animation: fall linear infinite; opacity: 0.8; }
+  @keyframes fall { 0% { transform: translateY(-10vh) rotate(0deg); } 100% { transform: translateY(110vh) rotate(360deg); } }
+  section { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; position: relative; }
+  #welcome { background: linear-gradient(135deg, #1a0533 0%, #0d1b3e 50%, #1a0533 100%); text-align: center; }
+  #welcome h1 { font-size: 3.5em; background: linear-gradient(45deg, #ff6b6b, #ffd93d, #6bcb77, #4d96ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: glow 2s ease-in-out infinite alternate; margin-bottom: 20px; }
+  @keyframes glow { from { filter: drop-shadow(0 0 10px rgba(255,215,0,0.5)); } to { filter: drop-shadow(0 0 30px rgba(255,215,0,0.9)); } }
+  #welcome p { font-size: 1.4em; color: #ccc; margin: 10px; }
+  .btn-start { margin-top: 30px; padding: 15px 40px; font-size: 1.3em; border: none; border-radius: 50px; background: linear-gradient(45deg, #e74c3c, #c0392b); color: #fff; cursor: pointer; transition: transform 0.3s; }
+  .btn-start:hover { transform: scale(1.1); }
+  #title-section { background: linear-gradient(180deg, #0d1b3e, #1a0533); text-align: center; }
+  #title-section h2 { font-size: 3em; color: #ffd93d; text-shadow: 0 0 20px rgba(255,215,0,0.5); }
+  #title-section .subtitle { font-size: 1.2em; color: #aaa; margin-top: 15px; }
+
+  /* ===== АБЗАЦЫ — УВЕЛИЧЕНЫ (шрифт, картинка, обводка) ===== */
+  .story-section { background: linear-gradient(180deg, #1a0533, #0d1b3e); flex-direction: row; gap: 50px; padding: 80px 50px; align-items: center; }
+  .story-section:nth-child(even) { flex-direction: row-reverse; }
+  .story-text { flex: 1; max-width: 680px; font-size: 1.45em; line-height: 1.95; color: #eee; background: rgba(255,255,255,0.07); padding: 40px; border-radius: 20px; border: 3px solid rgba(255,215,0,0.35); box-shadow: 0 0 30px rgba(255,215,0,0.15); }
+  .story-text h3 { color: #ffd93d; margin-bottom: 20px; font-size: 1.7em; text-shadow: 0 0 10px rgba(255,215,0,0.4); }
+  .story-text b { color: #6bcb77; font-size: 1.05em; }
+  .story-text i { color: #4d96ff; }
+  .story-img { flex: 1; max-width: 640px; min-height: 440px; border-radius: 20px; overflow: hidden; box-shadow: 0 15px 50px rgba(0,0,0,0.6); border: 5px solid rgba(255,215,0,0.55); background: #111; display: flex; align-items: center; justify-content: center; }
+  .story-img img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 15px; }
+  .story-img img[src*="svg"] { object-fit: contain; padding: 20px; }
+
+  #memo-section { background: linear-gradient(180deg, #0d1b3e, #1a0533); text-align: center; }
+  #memo-section h2 { font-size: 2.5em; color: #ffd93d; margin-bottom: 15px; }
+  .memo-tabs { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab { padding: 12px 28px; font-size: 1.1em; border: 2px solid #ffd93d; background: rgba(255,215,0,0.1); color: #ffd93d; border-radius: 30px; cursor: pointer; transition: all 0.3s; }
+  .tab:hover { background: rgba(255,215,0,0.3); }
+  .tab.active { background: #ffd93d; color: #1a0533; font-weight: bold; }
+  .memo-info { display: flex; gap: 30px; justify-content: center; margin-bottom: 20px; font-size: 1.1em; color: #aaa; }
+  .memo-info span { color: #6bcb77; font-weight: bold; }
+  .memo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; max-width: 700px; perspective: 1200px; margin: 0 auto; }
+  .memo-card { width: 145px; height: 145px; cursor: pointer; position: relative; transform-style: preserve-3d; transition: transform 0.5s; }
+  .memo-card:hover:not(.flipped):not(.matched) { transform: scale(1.06); }
+  .memo-card.flipped { transform: rotateY(180deg); }
+  .memo-card.matched { animation: matchAnim 0.6s; pointer-events: none; }
+  @keyframes matchAnim { 0% { transform: rotateY(180deg) scale(1); } 50% { transform: rotateY(180deg) scale(1.15); } 100% { transform: rotateY(180deg) scale(0.92); opacity: 0.35; } }
+  .memo-card .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.25); }
+  .memo-card .card-front { background: linear-gradient(135deg, #e74c3c, #c0392b); font-size: 2.6em; }
+  .memo-card .card-back { background: linear-gradient(135deg, #2ecc71, #27ae60); transform: rotateY(180deg); padding: 8px; }
+  .memo-card .card-back .word { font-size: 1.2em; font-weight: bold; color: #fff; text-align: center; line-height: 1.2; }
+  .memo-card .card-back .ru { font-size: 0.8em; color: rgba(255,255,255,0.85); margin-top: 6px; text-align: center; }
+  .memo-card.matched .card-back { background: linear-gradient(135deg, #ffd93d, #f39c12); }
+  #memo-status { margin-top: 20px; color: #ffd93d; font-size: 1.2em; min-height: 30px; }
+  .btn-new-game { margin-top: 15px; padding: 10px 30px; font-size: 1em; background: rgba(255,255,255,0.1); color: #ffd93d; border: 2px solid #ffd93d; border-radius: 25px; cursor: pointer; }
+  .btn-new-game:hover { background: #ffd93d; color: #1a0533; }
+  #game-section { background: #000; padding: 40px 20px; }
+  #game-section h2 { font-size: 2em; color: #ffd93d; margin-bottom: 10px; text-align: center; }
+  #game-section .game-desc { color: #aaa; margin-bottom: 20px; text-align: center; }
+  #game-container { width: 100%; max-width: 960px; height: 560px; position: relative; border: 3px solid #ffd93d; border-radius: 10px; overflow: hidden; background: #000; margin: 0 auto; }
+  #game-container:fullscreen { max-width: none; height: 100vh; border: none; border-radius: 0; }
+  #game-container canvas { display: block; }
+  #crosshair { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 22px; height: 22px; pointer-events: none; z-index: 10; }
+  #crosshair::before, #crosshair::after { content: ''; position: absolute; background: rgba(255,255,255,0.85); }
+  #crosshair::before { width: 2px; height: 100%; left: 50%; transform: translateX(-50%); }
+  #crosshair::after { height: 2px; width: 100%; top: 50%; transform: translateY(-50%); }
+  #interact-hint { position: absolute; bottom: 95px; left: 50%; transform: translateX(-50%); background: #000; padding: 12px 28px; border-radius: 25px; font-size: 1.2em; color: #ffd93d; display: none; border: 2px solid #ffd93d; z-index: 10; }
+  #interact-hint.active { display: block; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 10px rgba(255,217,61,0.4); } 50% { box-shadow: 0 0 30px rgba(255,217,61,0.9); } }
+  #hud { position: absolute; top: 10px; left: 10px; background: #000; padding: 12px 16px; border-radius: 10px; font-size: 0.95em; z-index: 10; border: 1px solid rgba(255,217,61,0.4); }
+  #hud .collected { color: #2ecc71; font-weight: bold; font-size: 1.2em; }
+  #controls-hint { position: absolute; top: 10px; left: 210px; background: #000; padding: 10px 14px; border-radius: 10px; font-size: 0.85em; color: #ffd93d; z-index: 10; border: 1px solid rgba(255,217,61,0.3); }
+  #minimap { position: absolute; top: 10px; right: 10px; width: 170px; height: 170px; background: #000; border: 2px solid #ffd93d; border-radius: 8px; z-index: 10; }
+  #zone-label { position: absolute; top: 185px; right: 10px; width: 170px; text-align: center; background: #000; color: #ffd93d; font-size: 0.85em; padding: 4px; border-radius: 6px; z-index: 10; }
+  #fullscreen-btn { position: absolute; bottom: 12px; right: 12px; background: #000; color: #ffd93d; border: 2px solid #ffd93d; padding: 8px 15px; border-radius: 8px; cursor: pointer; z-index: 10; }
+  #fullscreen-btn:hover { background: rgba(255,217,61,0.25); }
+  #inventory { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; background: #000; padding: 10px; border-radius: 12px; z-index: 10; border: 1px solid rgba(255,217,61,0.4); }
+  .inv-slot { width: 48px; height: 48px; background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.25); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.6em; transition: all 0.3s; }
+  .inv-slot.filled { border-color: #ffd93d; background: rgba(255,217,61,0.25); animation: slotPop 0.4s; }
+  @keyframes slotPop { 0% { transform: scale(0); } 70% { transform: scale(1.3); } 100% { transform: scale(1); } }
+  #start-game-btn { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 22px 45px; font-size: 1.4em; background: linear-gradient(45deg, #e74c3c, #c0392b); color: #fff; border: none; border-radius: 15px; cursor: pointer; z-index: 20; box-shadow: 0 0 30px rgba(231,76,60,0.6); }
+  #start-game-btn:hover { transform: translate(-50%, -50%) scale(1.08); }
+  #item-card-modal, #victory-screen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.92); z-index: 10000; align-items: center; justify-content: center; flex-direction: column; }
+  #item-card-modal.active, #victory-screen.active { display: flex; }
+  .card-box { background: linear-gradient(135deg, #1a1a3e, #2a1a4e); padding: 30px; border-radius: 20px; text-align: center; border: 3px solid #ffd93d; max-width: 420px; box-shadow: 0 0 50px rgba(255,217,61,0.3); }
+  .card-box .item-emoji { font-size: 4.5em; margin: 10px 0; }
+  .card-box input { width: 100%; padding: 14px; font-size: 1.15em; border-radius: 10px; border: 2px solid #ffd93d; background: rgba(255,255,255,0.1); color: #fff; text-align: center; margin: 15px 0; outline: none; }
+  .card-box input:focus { border-color: #6bcb77; box-shadow: 0 0 15px rgba(107,203,119,0.4); }
+  .card-box button { padding: 12px 28px; font-size: 1em; border: none; border-radius: 25px; cursor: pointer; margin: 5px; color: #fff; transition: transform 0.2s; }
+  .card-box button:hover { transform: scale(1.05); }
+  .btn-submit { background: #27ae60; }
+  .btn-cancel { background: #e74c3c; }
+  .feedback { margin-top: 10px; font-size: 1.1em; min-height: 25px; font-weight: bold; }
+  .feedback.correct { color: #2ecc71; }
+  .feedback.wrong { color: #e74c3c; }
+  #victory-screen h1 { font-size: 3em; color: #ffd93d; text-shadow: 0 0 30px rgba(255,215,0,0.7); animation: glow 1.5s ease-in-out infinite alternate; }
+  #victory-screen p { font-size: 1.3em; color: #ccc; margin-top: 15px; }
+  .btn-restart { margin-top: 25px; padding: 15px 40px; font-size: 1.2em; background: #27ae60; color: #fff; border: none; border-radius: 30px; cursor: pointer; }
+  @media (max-width: 768px) {
+    .story-section, .story-section:nth-child(even) { flex-direction: column; }
+    .story-text { font-size: 1.25em; }
+    .story-img { min-height: 300px; }
+    #welcome h1 { font-size: 2.2em; }
+    .memo-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .memo-card { width: 78px; height: 78px; }
+    .memo-card .card-back .word { font-size: 0.85em; }
+    .memo-card .card-back .ru { display: none; }
+    #game-container { height: 420px; }
+    #minimap, #zone-label, #controls-hint { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="snow" id="snow-container"></div>
+
+<section id="welcome">
+  <h1>🎄 Merry Christmas & Happy New Year! 🎅</h1>
+  <p>Welcome to my Unit 4 "Special Days" project!</p>
+  <p>Let's learn English words about Christmas and New Year together 🎁</p>
+  <button class="btn-start" onclick="document.getElementById('title-section').scrollIntoView({behavior:'smooth'})">Start the Story →</button>
+</section>
+
+<section id="title-section">
+  <h2>🌟 Special Days: Christmas & New Year 🌟</h2>
+  <p class="subtitle">A story about holiday traditions in Britain and Belarus</p>
+  <p style="color:#888; margin-top:20px;">by Nikita, Grade 5</p>
+</section>
+
+<!-- АБЗАЦ 1 — СТАРЫЙ текст, увеличенные шрифт/картинка/обводка -->
+<section class="story-section" id="para1">
+  <div class="story-text">
+    <h3>🎄 Decorating the House</h3>
+    <p>Before Christmas and New Year, people <b>decorate</b> their houses. Last December we <i>put</i> a <b>Christmas tree</b> in the room. We <i>hung</i> <b>ornaments</b>, <b>tinsel</b> and <b>lights</b> on the tree. We <i>put</i> an <b>angel</b> on the top of the tree. Children <i>made</i> a <b>snowman</b> in the garden and <i>looked</i> at beautiful <b>snowflakes</b>. The room <i>was</i> fantastic!</p>
+  </div>
+  <div class="story-img">
+    <!-- ============================================================ -->
+    <!-- 📸 КАРТИНКА №1 — ДОМ С ГИРЛЯНДАМИ                            -->
+    <!-- Положи файл house.jpg в папку проекта — он вставится сам.     -->
+    <!-- ============================================================ -->
+    <img src="house.jpg" alt="Christmas house with lights" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22640%22 height=%22440%22><rect fill=%22%23111%22 width=%22640%22 height=%22440%22/><text x=%22320%22 y=%22190%22 text-anchor=%22middle%22 fill=%22%23ffd93d%22 font-size=%2238%22>📸 КАРТИНКА №1</text><text x=%22320%22 y=%22250%22 text-anchor=%22middle%22 fill=%22%23aaa%22 font-size=%2224%22>ДОМ С ГИРЛЯНДАМИ</text><text x=%22320%22 y=%22300%22 text-anchor=%22middle%22 fill=%22%23666%22 font-size=%2218%22>Положи house.jpg рядом с index.html</text></svg>'">
+  </div>
+</section>
+
+<!-- АБЗАЦ 2 — СТАРЫЙ текст -->
+<section class="story-section" id="para2">
+  <div class="story-text">
+    <h3>🧦 Christmas Traditions</h3>
+    <p>On Christmas Eve, children <i>hang</i> <b>stockings</b> over the <b>fireplace</b>. They <i>sing</i> <b>carols</b> and <i>pull</i> <b>crackers</b>. <b>Santa Claus</b> <i>comes</i> at <b>midnight</b> through the <b>chimney</b> with his <b>reindeer</b>. He <i>puts</i> <b>presents</b> into the stockings. Last Christmas Mike <i>lit</i> <b>candles</b> and the family <i>had</i> a traditional dinner with Christmas cake. It <i>was</i> yummy!</p>
+  </div>
+  <div class="story-img">
+    <!-- ============================================================ -->
+    <!-- 📸 КАРТИНКА №2 — РОЖДЕСТВЕНСКАЯ СВЕЧА                        -->
+    <!-- Положи файл candle.jpg в папку проекта — он вставится сам.    -->
+    <!-- ============================================================ -->
+    <img src="candle.jpg" alt="Christmas candle" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22640%22 height=%22440%22><rect fill=%22%23222%22 width=%22640%22 height=%22440%22/><text x=%22320%22 y=%22190%22 text-anchor=%22middle%22 fill=%22%23ffd93d%22 font-size=%2238%22>📸 КАРТИНКА №2</text><text x=%22320%22 y=%22250%22 text-anchor=%22middle%22 fill=%22%23aaa%22 font-size=%2224%22>РОЖДЕСТВЕНСКАЯ СВЕЧА</text><text x=%22320%22 y=%22300%22 text-anchor=%22middle%22 fill=%22%23666%22 font-size=%2218%22>Положи candle.jpg рядом с index.html</text></svg>'">
+  </div>
+</section>
+
+<!-- АБЗАЦ 3 — СТАРЫЙ текст -->
+<section class="story-section" id="para3">
+  <div class="story-text">
+    <h3>🎆 Last New Year</h3>
+    <p>In Britain, people celebrate Christmas on the 25th of December. In Belarus, we celebrate New Year. Last year we <i>decorated</i> the tree, <i>watched</i> <b>fireworks</b> and <i>wished</i> <b>happiness</b> to our friends and relatives. We <i>got</i> <b>presents</b> from Ded Moroz. We <i>invited</i> friends to our party. We <i>had</i> a lot of fun! It <i>was</i> the best holiday!</p>
+  </div>
+  <div class="story-img">
+    <!-- ============================================================ -->
+    <!-- 📸 КАРТИНКА №3 — БУКЕТ ИЗ ЁЛКИ С ЛЕНТАМИ                     -->
+    <!-- Положи файл bouquet.jpg в папку проекта — он вставится сам.   -->
+    <!-- ============================================================ -->
+    <img src="bouquet.jpg" alt="Fir bouquet with ribbons" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22640%22 height=%22440%22><rect fill=%22%231a1a2e%22 width=%22640%22 height=%22440%22/><text x=%22320%22 y=%22190%22 text-anchor=%22middle%22 fill=%22%23ffd93d%22 font-size=%2238%22>📸 КАРТИНКА №3</text><text x=%22320%22 y=%22250%22 text-anchor=%22middle%22 fill=%22%23aaa%22 font-size=%2224%22>БУКЕТ ИЗ ЁЛКИ С ЛЕНТАМИ</text><text x=%22320%22 y=%22300%22 text-anchor=%22middle%22 fill=%22%23666%22 font-size=%2218%22>Положи bouquet.jpg рядом с index.html</text></svg>'">
+  </div>
+</section>
+
+<section id="memo-section">
+  <h2>🎮 Memory Game</h2>
+  <div class="memo-tabs">
+    <button class="tab active" id="tab-words" onclick="switchMemoTab('words')">📚 Christmas Words</button>
+    <button class="tab" id="tab-past" onclick="switchMemoTab('past')">⏰ Past Simple</button>
+  </div>
+  <div class="memo-info">
+    <div>Moves: <span id="memo-moves">0</span></div>
+    <div>Found: <span id="memo-found">0</span> / <span id="memo-total">8</span></div>
+    <div>Time: <span id="memo-time">0:00</span></div>
+  </div>
+  <div class="memo-grid" id="memo-grid"></div>
+  <p id="memo-status"></p>
+  <button class="btn-new-game" onclick="startMemo(currentMemoTab)">🔄 New Game</button>
+</section>
+
+<section id="game-section">
+  <h2>🎯 3D Quest: Christmas Maze</h2>
+  <p class="game-desc">WASD — move | Shift — run | Ctrl — crouch | Space — jump | Mouse — look | E — pick up<br>
+  Спавн в развилке. Прямо — дом (лестница на крышу, доска на крышу коридора). Налево/направо — извилистые коридоры. Финал — комната с огромной ёлкой (вход через дыру в стене)!</p>
+  <div id="game-container">
+    <div id="crosshair"></div>
+    <div id="interact-hint">Press <b>E</b> to pick up</div>
+    <div id="hud">
+      <div>Collected: <span class="collected" id="collected-count">0</span> / <span id="total-items">10</span></div>
+    </div>
+    <div id="controls-hint">
+      <div>WASD — walk</div>
+      <div>Shift — run 🏃</div>
+      <div>Ctrl — crouch 🧎</div>
+      <div>Space — jump ⬆️</div>
+      <div>E — pick up</div>
+    </div>
+    <canvas id="minimap" width="170" height="170"></canvas>
+    <div id="zone-label">Zone: Spawn</div>
+    <button id="fullscreen-btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+    <div id="inventory"></div>
+    <button id="start-game-btn" onclick="start3DGame()">🎮 Click to Start Game</button>
+  </div>
+</section>
+
+<div id="item-card-modal">
+  <div class="card-box">
+    <div class="item-emoji" id="item-emoji"></div>
+    <h3 id="item-name-ru" style="color:#ffd93d;"></h3>
+    <p style="color:#aaa; font-size:0.9em;">Write the English name (Unit 4):</p>
+    <input type="text" id="item-input" placeholder="Type in English..." autocomplete="off">
+    <div>
+      <button class="btn-submit" onclick="checkItemAnswer()">Submit</button>
+      <button class="btn-cancel" onclick="closeItemCard()">Cancel</button>
+    </div>
+    <div class="feedback" id="item-feedback"></div>
+  </div>
+</div>
+
+<div id="victory-screen">
+  <h1>🎉 Ты прошёл испытание! 🎉</h1>
+  <p>You collected all Christmas items! Great job!</p>
+  <p style="color:#ffd93d; font-size:1.5em; margin-top:10px;">🌟 Happy New Year! 🌟</p>
+  <button class="btn-restart" onclick="location.reload()">Play Again</button>
+</div>
+
+<script>
+/* ==================== ЗВУКИ ==================== */
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function initAudio() { if (!audioCtx) audioCtx = new AudioCtx(); }
+function playTone(freq, dur, type, vol) {
+  if (!audioCtx) return;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = type || 'sine'; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol || 0.15, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start(); o.stop(audioCtx.currentTime + dur);
+}
+const sfx = {
+  flip: () => playTone(440, 0.06, 'square', 0.05),
+  match: () => { playTone(660, 0.1, 'triangle', 0.1); setTimeout(() => playTone(990, 0.15, 'triangle', 0.1), 90); },
+  correct: () => { playTone(523, 0.1, 'sine', 0.12); setTimeout(() => playTone(659, 0.1, 'sine', 0.12), 100); setTimeout(() => playTone(784, 0.2, 'sine', 0.12), 200); },
+  wrong: () => playTone(180, 0.3, 'sawtooth', 0.1),
+  win: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playTone(f, 0.25, 'sine', 0.15), i * 150)),
+};
+
+/* ==================== СНЕГ ==================== */
+(function createSnow() {
+  const c = document.getElementById('snow-container');
+  const f = ['❄', '❅', '❆', '•'];
+  for (let i = 0; i < 60; i++) {
+    const d = document.createElement('div');
+    d.className = 'snowflake';
+    d.textContent = f[Math.floor(Math.random() * f.length)];
+    d.style.left = Math.random() * 100 + '%';
+    d.style.fontSize = (Math.random() * 15 + 8) + 'px';
+    d.style.animationDuration = (Math.random() * 8 + 5) + 's';
+    d.style.animationDelay = (Math.random() * 10) + 's';
+    c.appendChild(d);
+  }
+})();
+
+/* ==================== МЕМО (слова из Unit 4) ==================== */
+const MEMO_WORDS = [
+  { emoji: '🎄', a: 'Christmas tree', b: 'ёлка' },
+  { emoji: '🕯️', a: 'candle', b: 'свеча' },
+  { emoji: '🎁', a: 'present', b: 'подарок' },
+  { emoji: '⛄', a: 'snowman', b: 'снеговик' },
+  { emoji: '❄️', a: 'snowflake', b: 'снежинка' },
+  { emoji: '🦌', a: 'reindeer', b: 'олень' },
+  { emoji: '🧦', a: 'stocking', b: 'носок' },
+  { emoji: '👼', a: 'angel', b: 'ангел' },
+];
+const MEMO_PAST = [
+  { emoji: '🏃', a: 'run', b: 'ran' },
+  { emoji: '🚶', a: 'go', b: 'went' },
+  { emoji: '👀', a: 'see', b: 'saw' },
+  { emoji: '🎤', a: 'sing', b: 'sang' },
+  { emoji: '✍️', a: 'write', b: 'wrote' },
+  { emoji: '🔍', a: 'find', b: 'found' },
+  { emoji: '🧦', a: 'hang', b: 'hung' },
+  { emoji: '🍽️', a: 'eat', b: 'ate' },
+];
+let currentMemoTab = 'words';
+let memoCards = [], flippedCards = [], matchedPairs = 0, memoLocked = false;
+let memoMoves = 0, memoTimer = null, memoSeconds = 0;
+function switchMemoTab(tab) {
+  currentMemoTab = tab;
+  document.getElementById('tab-words').classList.toggle('active', tab === 'words');
+  document.getElementById('tab-past').classList.toggle('active', tab === 'past');
+  startMemo(tab);
+}
+function startMemo(tab) {
+  clearInterval(memoTimer);
+  memoSeconds = 0; memoMoves = 0; matchedPairs = 0; memoLocked = false; flippedCards = [];
+  document.getElementById('memo-moves').textContent = '0';
+  document.getElementById('memo-found').textContent = '0';
+  document.getElementById('memo-time').textContent = '0:00';
+  document.getElementById('memo-status').textContent = '';
+  const src = tab === 'words' ? MEMO_WORDS : MEMO_PAST;
+  const pairs = [];
+  src.forEach((item, i) => {
+    pairs.push({ key: i, emoji: item.emoji, word: item.a, sub: tab === 'words' ? '(' + item.b + ')' : '→ ' + item.b, matched: false });
+    pairs.push({ key: i, emoji: item.emoji, word: item.b, sub: tab === 'words' ? '(' + item.a + ')' : item.a + ' →', matched: false });
+  });
+  for (let i = pairs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pairs[i], pairs[j]] = [pairs[j], pairs[i]]; }
+  memoCards = pairs;
+  document.getElementById('memo-total').textContent = src.length;
+  const grid = document.getElementById('memo-grid');
+  grid.innerHTML = '';
+  memoCards.forEach((card, i) => {
+    const el = document.createElement('div');
+    el.className = 'memo-card';
+    el.dataset.index = i;
+    el.innerHTML = `<div class="card-face card-front">❄</div>
+      <div class="card-face card-back"><div class="word">${card.emoji} ${card.word}</div><div class="ru">${card.sub}</div></div>`;
+    el.onclick = () => flipCard(i);
+    grid.appendChild(el);
+  });
+  memoTimer = setInterval(() => {
+    memoSeconds++;
+    const m = Math.floor(memoSeconds / 60), s = String(memoSeconds % 60).padStart(2, '0');
+    document.getElementById('memo-time').textContent = m + ':' + s;
+  }, 1000);
+}
+function flipCard(index) {
+  if (memoLocked) return;
+  const card = memoCards[index];
+  if (card.matched || flippedCards.includes(index)) return;
+  initAudio(); sfx.flip();
+  document.querySelector(`.memo-card[data-index="${index}"]`).classList.add('flipped');
+  flippedCards.push(index);
+  if (flippedCards.length === 2) {
+    memoLocked = true; memoMoves++;
+    document.getElementById('memo-moves').textContent = memoMoves;
+    const [a, b] = flippedCards;
+    if (memoCards[a].key === memoCards[b].key) {
+      setTimeout(() => {
+        memoCards[a].matched = true; memoCards[b].matched = true;
+        document.querySelector(`.memo-card[data-index="${a}"]`).classList.add('matched');
+        document.querySelector(`.memo-card[data-index="${b}"]`).classList.add('matched');
+        matchedPairs++;
+        document.getElementById('memo-found').textContent = matchedPairs;
+        sfx.match();
+        if (matchedPairs === 8) { document.getElementById('memo-status').textContent = '🎉 All pairs found! Great job!'; sfx.win(); }
+        flippedCards = []; memoLocked = false;
+      }, 500);
+    } else {
+      setTimeout(() => {
+        document.querySelector(`.memo-card[data-index="${a}"]`).classList.remove('flipped');
+        document.querySelector(`.memo-card[data-index="${b}"]`).classList.remove('flipped');
+        flippedCards = []; memoLocked = false;
+      }, 900);
+    }
+  }
+}
+startMemo('words');
+
+/* ================================================================
+   3D ИГРА — Christmas Maze
+================================================================ */
+let scene, camera, renderer, clock;
+let items = [], collectedItems = new Set();
+let yaw = 0, pitch = 0;
+let playerVel = new THREE.Vector3(), onGround = true;
+let gameStarted = false, currentInteractItem = null, pointerLocked = false;
+let modalItem = null, inventorySlots = [];
+const PLAYER_R = 0.4;
+const EYE_STAND = 1.7, EYE_CROUCH = 1.0;
+let currentEye = EYE_STAND, isCrouching = false;
+const MAP = 64, HALF = 32;
+const PICKUP_RADIUS = 1.0;
+
+const ITEMS_DATA = [
+  { emoji: '🕯️', name: 'candle', ru: 'Свеча', color: 0xfff8dc },
+  { emoji: '🎄', name: 'christmas tree', ru: 'Ёлка', color: 0x228b22 },
+  { emoji: '🎁', name: 'present', ru: 'Подарок', color: 0xe74c3c },
+  { emoji: '❄️', name: 'snowflake', ru: 'Снежинка', color: 0xaaddff },
+  { emoji: '⛄', name: 'snowman', ru: 'Снеговик', color: 0xffffff },
+  { emoji: '🦌', name: 'reindeer', ru: 'Олень', color: 0x8b4513 },
+  { emoji: '🧦', name: 'stocking', ru: 'Носок', color: 0xff4444 },
+  { emoji: '👼', name: 'angel', ru: 'Ангел', color: 0xffffee },
+  { emoji: '🔥', name: 'fireplace', ru: 'Камин', color: 0xff6600 },
+  { emoji: '🔴', name: 'ornament', ru: 'Украшение', color: 0xff4444 },
+];
+
+const WALK = [
+  {x:0,   z:19,  w:12, d:8,  name:'Spawn (Fork)'},
+  {x:0,   z:13,  w:6,  d:6,  name:'Hallway'},
+  {x:0,   z:7,   w:12, d:8,  name:'House', roof:true, roofH:4},
+  {x:6,   z:17,  w:4,  d:4,  name:'Right Corridor 1'},
+  {x:10,  z:15,  w:4,  d:4,  name:'Right Corridor 2'},
+  {x:13,  z:17,  w:4,  d:4,  name:'Right Corridor 3'},
+  {x:16,  z:14,  w:4,  d:4,  name:'Right Corridor 4'},
+  {x:16,  z:9,   w:4,  d:6,  name:'Right Corridor 5'},
+  {x:12,  z:7,   w:12, d:8,  name:'Main Corridor', roof:true, roofH:4},
+  {x:6,   z:7,   w:4,  d:3,  name:'Plank Bridge', roof:true, roofH:4},
+  {x:-6,  z:17,  w:4,  d:4,  name:'Left Corridor 1'},
+  {x:-10, z:15,  w:4,  d:4,  name:'Left Corridor 2'},
+  {x:-13, z:17,  w:4,  d:4,  name:'Left Corridor 3'},
+  {x:-16, z:14,  w:4,  d:4,  name:'Left Corridor 4'},
+  {x:-16, z:9,   w:4,  d:6,  name:'Left Corridor 5'},
+  {x:-13, z:7,   w:4,  d:4,  name:'Left Corridor 6'},
+  {x:-9,  z:7,   w:4,  d:4,  name:'Left Corridor 7'},
+  {x:2,   z:7,   w:8,  d:4,  name:'Link Main-Left'},
+  {x:14,  z:0,   w:8,  d:8,  name:'Second Corridor'},
+  {x:14,  z:-4.5,w:4,  d:1,  name:'Hole in Wall'},
+  {x:14,  z:-11, w:14, d:12, name:'Grand Tree Room'},
+];
+
+const BOXES = [
+  {x:-4, z:5,  w:1.2, d:1.2, h:1.2},
+  {x:4,  z:9,  w:1.2, d:1.2, h:1.2},
+  {x:-5, z:4,  w:1.2, d:1.2, h:1.2},
+  {x:5,  z:5,  w:1.0, d:1.0, h:1.0},
+  {x:11, z:5,  w:1.2, d:1.2, h:1.2},
+  {x:17, z:9,  w:1.2, d:1.2, h:1.2},
+  {x:10, z:-14,w:1.5, d:1.5, h:1.5},
+  {x:18, z:-14,w:1.5, d:1.5, h:1.5},
+  {x:10, z:-7, w:1.2, d:1.2, h:1.2},
+  {x:18, z:-7, w:1.2, d:1.2, h:1.2},
+  {x:14, z:-16,w:1.2, d:1.2, h:1.2},
+  {x:14, z:-5, w:1.2, d:1.2, h:1.2},
+  {x:6,  z:17, w:0.8, d:0.8, h:0.8},
+  {x:-6, z:17, w:0.8, d:0.8, h:0.8},
+  {x:14, z:1,  w:1,   d:1,   h:1},
+  {x:-17, z:14, w:1.2, d:1.2, h:1.2},
+  {x:17,  z:14, w:1.2, d:1.2, h:1.2},
+];
+
+const LADDERS = [
+  {x:-5, z:10, steps:8, stepH:0.5, stepD:0.5, dir:'z', neg:true},
+  {x:14, z:10, steps:8, stepH:0.5, stepD:0.5, dir:'z', neg:true},
+];
+
+const ITEM_POSITIONS = [
+  {x:-3.3, z:4.3},
+  {x:1.2,  z:7.5},
+  {x:9.3,  z:-13.3},
+  {x:17.3, z:-9.3},
+  {x:-16.3,z:13.3},
+  {x:16.3, z:13.3},
+  {x:13.3, z:-0.7},
+  {x:13.3, z:-15.3},
+  {x:-4.3, z:3.3},
+  {x:9.3,  z:-6.3},
+];
+
+let walkGrid = [], roofGrid = [];
+function buildGrid() {
+  walkGrid = []; roofGrid = [];
+  for (let r = 0; r < MAP; r++) {
+    walkGrid[r] = new Array(MAP).fill(false);
+    roofGrid[r] = new Array(MAP).fill(0);
+  }
+  WALK.forEach(z => {
+    const c0 = Math.max(0, Math.round(z.x - z.w/2 + HALF));
+    const c1 = Math.min(MAP-1, Math.round(z.x + z.w/2 + HALF) - 1);
+    const r0 = Math.max(0, Math.round(z.z - z.d/2 + HALF));
+    const r1 = Math.min(MAP-1, Math.round(z.z + z.d/2 + HALF) - 1);
+    for (let r = r0; r <= r1; r++) {
+      for (let c = c0; c <= c1; c++) {
+        walkGrid[r][c] = true;
+        if (z.roof) roofGrid[r][c] = z.roofH;
+      }
+    }
+  });
+}
+function cellWalk(wx, wz) {
+  const c = Math.floor(wx + HALF), r = Math.floor(wz + HALF);
+  if (r < 0 || r >= MAP || c < 0 || c >= MAP) return false;
+  return walkGrid[r][c];
+}
+function cellRoof(wx, wz) {
+  const c = Math.floor(wx + HALF), r = Math.floor(wz + HALF);
+  if (r < 0 || r >= MAP || c < 0 || c >= MAP) return 0;
+  return roofGrid[r][c];
+}
+function boxAt(wx, wz) {
+  for (const b of BOXES) {
+    if (wx > b.x - b.w/2 && wx < b.x + b.w/2 && wz > b.z - b.d/2 && wz < b.z + b.d/2) return b;
+  }
+  return null;
+}
+function blocked(px, pz, feetY) {
+  if (!cellWalk(px, pz)) return true;
+  const pts = [[px+PLAYER_R,pz],[px-PLAYER_R,pz],[px,pz+PLAYER_R],[px,pz-PLAYER_R]];
+  for (const [x,z] of pts) {
+    if (!cellWalk(x, z)) return true;
+    const b = boxAt(x, z);
+    if (b && feetY < b.h - 0.05) return true;
+  }
+  return false;
+}
+function groundHeight(px, pz, feetY) {
+  let h = 0;
+  const roof = cellRoof(px, pz);
+  if (roof > 0 && feetY >= roof - 0.3) h = roof;
+  const b = boxAt(px, pz);
+  if (b && feetY >= b.h - 0.05 && b.h > h) h = b.h;
+  return h;
+}
+function zoneName(px, pz) {
+  let best = null, bestArea = -1;
+  for (const z of WALK) {
+    if (px > z.x - z.w/2 && px < z.x + z.w/2 && pz > z.z - z.d/2 && pz < z.z + z.d/2) {
+      const a = z.w * z.d;
+      if (a > bestArea) { bestArea = a; best = z.name; }
+    }
+  }
+  return best || 'Outside';
+}
+
+/* МОДЕЛИ ПРЕДМЕТОВ */
+function buildCandle(){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.CylinderGeometry(.12,.14,.5,12),new THREE.MeshLambertMaterial({color:0xfff8dc}));b.position.y=.25;g.add(b);const h=new THREE.Mesh(new THREE.CylinderGeometry(.2,.25,.08,12),new THREE.MeshLambertMaterial({color:0xd4af37}));g.add(h);const f=new THREE.Mesh(new THREE.ConeGeometry(.07,.18,8),new THREE.MeshBasicMaterial({color:0xffaa00}));f.position.y=.6;g.add(f);g.userData.flame=f;return g;}
+function buildTree(){const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.CylinderGeometry(.08,.1,.25,8),new THREE.MeshLambertMaterial({color:0x4a2f1a})).translateY(.12));for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(.4-i*.08,.35,8),new THREE.MeshLambertMaterial({color:0x1a6b1a}));c.position.y=.4+i*.28;g.add(c);}const s=new THREE.Mesh(new THREE.OctahedronGeometry(.08),new THREE.MeshBasicMaterial({color:0xffd700}));s.position.y=1.25;g.add(s);return g;}
+function buildBigTree(){const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.CylinderGeometry(.4,.5,1.5,8),new THREE.MeshLambertMaterial({color:0x4a2f1a})).translateY(.75));for(let i=0;i<5;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(3-i*.5,2.2,8),new THREE.MeshLambertMaterial({color:0x1a6b1a}));c.position.y=2.5+i*1.5;c.castShadow=true;g.add(c);}const s=new THREE.Mesh(new THREE.OctahedronGeometry(.5),new THREE.MeshBasicMaterial({color:0xffd700}));s.position.y=10.5;g.add(s);return g;}
+function buildPresent(){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(.4,.35,.4),new THREE.MeshLambertMaterial({color:0xe74c3c}));b.position.y=.18;g.add(b);const r1=new THREE.Mesh(new THREE.BoxGeometry(.42,.36,.08),new THREE.MeshLambertMaterial({color:0xffd700}));r1.position.y=.18;g.add(r1);const r2=new THREE.Mesh(new THREE.BoxGeometry(.08,.36,.42),new THREE.MeshLambertMaterial({color:0xffd700}));r2.position.y=.18;g.add(r2);return g;}
+function buildSnowflake(){const g=new THREE.Group();for(let i=0;i<6;i++){const a=new THREE.Mesh(new THREE.BoxGeometry(.04,.5,.04),new THREE.MeshLambertMaterial({color:0xaaddff}));a.rotation.z=(i/6)*Math.PI*2;g.add(a);}g.add(new THREE.Mesh(new THREE.SphereGeometry(.08,8,8),new THREE.MeshBasicMaterial({color:0xffffff})));return g;}
+function buildSnowman(){const g=new THREE.Group();const m=new THREE.MeshLambertMaterial({color:0xffffff});const b1=new THREE.Mesh(new THREE.SphereGeometry(.25,12,12),m);b1.position.y=.25;g.add(b1);const b2=new THREE.Mesh(new THREE.SphereGeometry(.18,12,12),m);b2.position.y=.62;g.add(b2);const b3=new THREE.Mesh(new THREE.SphereGeometry(.12,12,12),m);b3.position.y=.9;g.add(b3);const n=new THREE.Mesh(new THREE.ConeGeometry(.04,.12,8),new THREE.MeshLambertMaterial({color:0xff6600}));n.position.set(0,.9,.12);n.rotation.x=Math.PI/2;g.add(n);[-.05,.05].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.025,6,6),new THREE.MeshBasicMaterial({color:0}));e.position.set(x,.95,.1);g.add(e);});const h=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.12,8),new THREE.MeshLambertMaterial({color:0x222222}));h.position.y=1.08;g.add(h);return g;}
+function buildReindeer(){const g=new THREE.Group();const br=new THREE.MeshLambertMaterial({color:0x8b4513});const bd=new THREE.Mesh(new THREE.BoxGeometry(.45,.28,.22),br);bd.position.y=.4;g.add(bd);[[-.15,-.08],[.15,-.08],[-.15,.08],[.15,.08]].forEach(p=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.28,6),br);l.position.set(p[0],.14,p[1]);g.add(l);});const nk=new THREE.Mesh(new THREE.BoxGeometry(.1,.25,.12),br);nk.position.set(.25,.6,0);g.add(nk);const hd=new THREE.Mesh(new THREE.BoxGeometry(.18,.14,.12),br);hd.position.set(.32,.72,0);g.add(hd);const ns=new THREE.Mesh(new THREE.SphereGeometry(.04,8,8),new THREE.MeshBasicMaterial({color:0xff0000}));ns.position.set(.42,.7,0);g.add(ns);[[.28,.85],[.36,.85]].forEach(p=>{const a=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.18,5),new THREE.MeshLambertMaterial({color:0x5c3317}));a.position.set(p[0],p[1],0);g.add(a);});return g;}
+function buildStocking(){const g=new THREE.Group();const rd=new THREE.MeshLambertMaterial({color:0xcc2222});const t=new THREE.Mesh(new THREE.BoxGeometry(.18,.35,.1),rd);t.position.y=.55;g.add(t);const f=new THREE.Mesh(new THREE.BoxGeometry(.32,.14,.1),rd);f.position.set(.08,.07,0);g.add(f);const c=new THREE.Mesh(new THREE.BoxGeometry(.22,.1,.13),new THREE.MeshLambertMaterial({color:0xffffff}));c.position.y=.75;g.add(c);return g;}
+function buildAngel(){const g=new THREE.Group();const d=new THREE.Mesh(new THREE.ConeGeometry(.2,.5,10),new THREE.MeshLambertMaterial({color:0xffffee}));d.position.y=.25;g.add(d);const h=new THREE.Mesh(new THREE.SphereGeometry(.1,10,10),new THREE.MeshLambertMaterial({color:0xffe0bd}));h.position.y=.6;g.add(h);const hl=new THREE.Mesh(new THREE.TorusGeometry(.13,.02,8,20),new THREE.MeshBasicMaterial({color:0xffd700}));hl.position.y=.75;hl.rotation.x=Math.PI/2;g.add(hl);[-.22,.22].forEach(x=>{const w=new THREE.Mesh(new THREE.BoxGeometry(.03,.3,.2),new THREE.MeshLambertMaterial({color:0xffffff}));w.position.set(x,.45,0);w.rotation.z=x>0?-.4:.4;g.add(w);});return g;}
+function buildFireplace(){const g=new THREE.Group();const brick=new THREE.MeshLambertMaterial({color:0x8b4513});const body=new THREE.Mesh(new THREE.BoxGeometry(.8,.7,.5),brick);body.position.y=.35;g.add(body);const opening=new THREE.Mesh(new THREE.BoxGeometry(.5,.4,.4),new THREE.MeshBasicMaterial({color:0x220000}));opening.position.set(0,.3,.15);g.add(opening);const fire=new THREE.Mesh(new THREE.ConeGeometry(.2,.35,8),new THREE.MeshBasicMaterial({color:0xff4400}));fire.position.set(0,.2,.15);g.add(fire);g.userData.fire=fire;return g;}
+function buildOrnament(){const g=new THREE.Group();const ball=new THREE.Mesh(new THREE.SphereGeometry(.22,16,16),new THREE.MeshLambertMaterial({color:0xff4444}));ball.position.y=.3;g.add(ball);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.08,8),new THREE.MeshLambertMaterial({color:0xd4af37}));cap.position.y=.55;g.add(cap);return g;}
+const BUILDERS = {'candle':buildCandle,'christmas tree':buildTree,'present':buildPresent,'snowflake':buildSnowflake,'snowman':buildSnowman,'reindeer':buildReindeer,'stocking':buildStocking,'angel':buildAngel,'fireplace':buildFireplace,'ornament':buildOrnament};
+
+/* ТЕКСТУРЫ */
+function makeWallTexture() {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#8b6f4e'; ctx.fillRect(0, 0, 128, 128);
+  ctx.strokeStyle = 'rgba(60,40,20,0.5)'; ctx.lineWidth = 2;
+  for (let y = 0; y <= 128; y += 16) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(128, y); ctx.stroke(); }
+  for (let y = 0; y < 128; y += 16) {
+    const offset = (y / 16) % 2 === 0 ? 0 : 16;
+    for (let x = offset; x <= 128; x += 32) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 16); ctx.stroke(); }
+  }
+  ctx.fillStyle = '#f0f5ff';
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(128, 0); ctx.lineTo(128, 22);
+  for (let x = 128; x >= 0; x -= 8) ctx.lineTo(x, 22 + Math.sin(x*0.4)*3 + Math.random()*2);
+  ctx.lineTo(0, 22); ctx.closePath(); ctx.fill();
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+  return tex;
+}
+function makeCrateTexture() {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#6b4e2e'; ctx.fillRect(0, 0, 64, 64);
+  ctx.strokeStyle = 'rgba(40,25,10,0.6)'; ctx.lineWidth = 3;
+  ctx.strokeRect(3, 3, 58, 58);
+  ctx.beginPath(); ctx.moveTo(3, 32); ctx.lineTo(61, 32); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(32, 3); ctx.lineTo(32, 61); ctx.stroke();
+  ctx.fillStyle = '#eef3ff'; ctx.fillRect(0, 0, 64, 8);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+  return tex;
+}
+function makeSnowFloorTexture() {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#e8eef5'; ctx.fillRect(0, 0, 64, 64);
+  for (let i = 0; i < 8; i++) {
+    ctx.fillStyle = 'rgba(180,195,215,0.18)';
+    ctx.fillRect(Math.random()*50, Math.random()*50, 10+Math.random()*10, 10+Math.random()*10);
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+function makeRoofTexture() {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#a0522d'; ctx.fillRect(0, 0, 64, 64);
+  ctx.fillStyle = '#f0f5ff'; ctx.fillRect(0, 0, 64, 12);
+  for (let i = 0; i < 5; i++) {
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fillRect(Math.random()*50, 12+Math.random()*40, 12, 12);
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+function init3D() {
+  const container = document.getElementById('game-container');
+  const w = container.clientWidth, h = container.clientHeight;
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x1a2a4a);
+  scene.fog = new THREE.Fog(0x1a2a4a, 12, 45);
+  camera = new THREE.PerspectiveCamera(75, w/h, 0.1, 120);
+  camera.position.set(0, EYE_STAND, 20);
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(w, h);
+  renderer.shadowMap.enabled = true;
+  container.insertBefore(renderer.domElement, container.firstChild);
+  clock = new THREE.Clock();
+
+  scene.add(new THREE.AmbientLight(0x6070a0, 0.7));
+  const moon = new THREE.DirectionalLight(0xaaccff, 0.6);
+  moon.position.set(10, 30, 10); moon.castShadow = true;
+  moon.shadow.mapSize.set(2048, 2048);
+  moon.shadow.camera.left = -35; moon.shadow.camera.right = 35;
+  moon.shadow.camera.top = 35; moon.shadow.camera.bottom = -35;
+  scene.add(moon);
+
+  buildGrid();
+
+  const floorTex = makeSnowFloorTexture(); floorTex.repeat.set(20, 20);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(MAP, MAP), new THREE.MeshLambertMaterial({ map: floorTex }));
+  floor.rotation.x = -Math.PI/2; floor.receiveShadow = true;
+  scene.add(floor);
+
+  const wallTex = makeWallTexture();
+  const wallMat = new THREE.MeshLambertMaterial({ map: wallTex });
+  const wallGeo = new THREE.BoxGeometry(1, 4, 1);
+  const wallMesh = new THREE.InstancedMesh(wallGeo, wallMat, 8000);
+  let wi = 0;
+  const dummy = new THREE.Object3D();
+  for (let r = 0; r < MAP; r++) for (let c = 0; c < MAP; c++) {
+    if (walkGrid[r][c]) continue;
+    const nb = [[r-1,c],[r+1,c],[r,c-1],[r,c+1]];
+    let touch = false;
+    for (const [nr, nc] of nb) if (nr>=0&&nr<MAP&&nc>=0&&nc<MAP&&walkGrid[nr][nc]) { touch = true; break; }
+    if (!touch) continue;
+    dummy.position.set(c - HALF + 0.5, 2, r - HALF + 0.5);
+    dummy.rotation.set(0,0,0); dummy.scale.set(1,1,1);
+    dummy.updateMatrix();
+    wallMesh.setMatrixAt(wi++, dummy.matrix);
+  }
+  wallMesh.count = wi;
+  wallMesh.castShadow = true; wallMesh.receiveShadow = true;
+  scene.add(wallMesh);
+
+  const roofTex = makeRoofTexture();
+  const roofMat = new THREE.MeshLambertMaterial({ map: roofTex, side: THREE.DoubleSide });
+  WALK.filter(z => z.roof).forEach(z => {
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(z.w, 0.1, z.d), roofMat);
+    roof.position.set(z.x, z.roofH + 0.1, z.z);
+    roof.receiveShadow = true;
+    scene.add(roof);
+    const railMat = new THREE.MeshLambertMaterial({ color: 0x4a2f1a });
+    const railH = 0.8;
+    [[z.x - z.w/2, z.z, 0.1, z.d], [z.x + z.w/2, z.z, 0.1, z.d]].forEach(r => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(r[2], railH, r[3]), railMat);
+      rail.position.set(r[0], z.roofH + railH/2 + 0.1, r[1]);
+      scene.add(rail);
+    });
+    [[z.x, z.z - z.d/2, z.w, 0.1], [z.x, z.z + z.d/2, z.w, 0.1]].forEach(r => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(r[2], railH, r[3]), railMat);
+      rail.position.set(r[0], z.roofH + railH/2 + 0.1, r[1]);
+      scene.add(rail);
+    });
+  });
+
+  const crateTex = makeCrateTexture();
+  const crateMat = new THREE.MeshLambertMaterial({ map: crateTex });
+  BOXES.forEach(b => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), crateMat);
+    m.position.set(b.x, b.h/2, b.z);
+    m.castShadow = true; m.receiveShadow = true;
+    scene.add(m);
+  });
+
+  LADDERS.forEach(lad => {
+    for (let i = 0; i < lad.steps; i++) {
+      const stepH = lad.stepH * (i + 1);
+      const offset = i * lad.stepD * (lad.neg ? -1 : 1);
+      let x = lad.x, z = lad.z;
+      if (lad.dir === 'x') x += offset; else z += offset;
+      const step = new THREE.Mesh(new THREE.BoxGeometry(1.5, stepH, 0.6), crateMat);
+      step.position.set(x, stepH/2, z);
+      step.castShadow = true; step.receiveShadow = true;
+      scene.add(step);
+      BOXES.push({x, z, w:1.5, d:0.6, h:stepH});
+    }
+  });
+
+  const treeMat = new THREE.MeshLambertMaterial({ color: 0x1a6b1a });
+  const trunkMat = new THREE.MeshLambertMaterial({ color: 0x4a2f1a });
+  function makeDecorTree(x, z, y, s) {
+    const t = new THREE.Group();
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.2,.3,1,8), trunkMat);
+    trunk.position.y = .5; t.add(trunk);
+    for (let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.2-i*.3,1.2,8),treeMat);c.position.y=1.3+i*1;c.castShadow=true;t.add(c);}
+    const star = new THREE.Mesh(new THREE.OctahedronGeometry(.2), new THREE.MeshBasicMaterial({color:0xffd700}));
+    star.position.y = 4.2; t.add(star);
+    t.position.set(x, y, z); t.scale.set(s,s,s);
+    scene.add(t);
+    return t;
+  }
+  makeDecorTree(0, 7, 0, 1);
+  makeDecorTree(14, 7, 4, 1);
+
+  const bigTree = buildBigTree();
+  bigTree.position.set(14, 0, -11);
+  scene.add(bigTree);
+  BOXES.push({x:14, z:-11, w:3, d:3, h:10});
+
+  [[-16,17],[16,17],[0,21]].forEach(p => {
+    const s = buildSnowman();
+    s.scale.set(1.8, 1.8, 1.8);
+    s.position.set(p[0], 0, p[1]); scene.add(s);
+    BOXES.push({x:p[0], z:p[1], w:1, d:1, h:2.2});
+  });
+
+  const lc = [0xff0000,0x00ff00,0x0000ff,0xffff00,0xff00ff];
+  for (let i=0;i<48;i++){
+    const l = new THREE.Mesh(new THREE.SphereGeometry(.1,8,8), new THREE.MeshBasicMaterial({color:lc[i%5]}));
+    const a = (i/48)*Math.PI*2;
+    l.position.set(Math.cos(a)*27, 3+Math.sin(i*.7)*.5, Math.sin(a)*27);
+    scene.add(l);
+    if (i%4===0){const pl=new THREE.PointLight(lc[i%5],.3,6);pl.position.copy(l.position);scene.add(pl);}
+  }
+
+  const sg = new THREE.BufferGeometry();
+  const sp = new Float32Array(1000*3);
+  for(let i=0;i<1000;i++){sp[i*3]=(Math.random()-.5)*MAP;sp[i*3+1]=Math.random()*15;sp[i*3+2]=(Math.random()-.5)*MAP;}
+  sg.setAttribute('position', new THREE.BufferAttribute(sp,3));
+  scene.add(new THREE.Points(sg, new THREE.PointsMaterial({color:0xffffff,size:.12})));
+
+  spawnItems();
+  initInventory();
+  document.getElementById('total-items').textContent = ITEMS_DATA.length;
+
+  renderer.domElement.addEventListener('click', () => {
+    if (gameStarted && !pointerLocked && !document.getElementById('item-card-modal').classList.contains('active')) {
+      initAudio(); renderer.domElement.requestPointerLock();
+    }
+  });
+  document.addEventListener('pointerlockchange', () => {
+    pointerLocked = document.pointerLockElement === renderer.domElement;
+    if (!pointerLocked) for (const k in keys) keys[k] = false;
+  });
+  document.addEventListener('mousemove', e => {
+    if (pointerLocked) {
+      yaw -= e.movementX * 0.0022;
+      pitch = Math.max(-1.5, Math.min(1.5, pitch - e.movementY * 0.0022));
+    }
+  });
+  animate();
+}
+
+const keys = {};
+document.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (e.code === 'KeyE' && currentInteractItem && gameStarted &&
+      !document.getElementById('item-card-modal').classList.contains('active')) {
+    openItemCard(currentInteractItem);
+  }
+});
+document.addEventListener('keyup', e => { keys[e.code] = false; });
+window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+
+function spawnItems() {
+  items = [];
+  for (let i = 0; i < ITEMS_DATA.length; i++) {
+    const pos = ITEM_POSITIONS[i];
+    const d = ITEMS_DATA[i];
+    const model = BUILDERS[d.name]();
+    model.position.set(pos.x, 0, pos.z);
+    scene.add(model);
+    items.push({ data:d, group:model, position:new THREE.Vector3(pos.x, 0.5, pos.z), collected:false, bob:Math.random()*Math.PI*2 });
+  }
+}
+function initInventory() {
+  const inv = document.getElementById('inventory');
+  inv.innerHTML = ''; inventorySlots = [];
+  for (let i=0;i<10;i++){const s=document.createElement('div');s.className='inv-slot';inv.appendChild(s);inventorySlots.push(s);}
+}
+function updateInventory() {
+  let idx = 0;
+  collectedItems.forEach(name => {
+    const d = ITEMS_DATA.find(x => x.name === name);
+    if (d && inventorySlots[idx]) { inventorySlots[idx].textContent = d.emoji; inventorySlots[idx].classList.add('filled'); idx++; }
+  });
+}
+function start3DGame() {
+  document.getElementById('start-game-btn').style.display = 'none';
+  gameStarted = true;
+  initAudio();
+  if (!scene) init3D();
+}
+function toggleFullscreen() {
+  const el = document.getElementById('game-container');
+  if (!document.fullscreenElement) el.requestFullscreen().catch(()=>{});
+  else document.exitFullscreen();
+}
+document.addEventListener('fullscreenchange', () => {
+  if (!renderer) return;
+  const c = document.getElementById('game-container');
+  camera.aspect = c.clientWidth/c.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(c.clientWidth, c.clientHeight);
+});
+function openItemCard(item) {
+  modalItem = item;
+  currentInteractItem = item;
+  document.getElementById('item-emoji').textContent = item.data.emoji;
+  document.getElementById('item-name-ru').textContent = item.data.ru;
+  document.getElementById('item-input').value = '';
+  document.getElementById('item-feedback').textContent = '';
+  document.getElementById('item-feedback').className = 'feedback';
+  document.getElementById('item-card-modal').classList.add('active');
+  if (document.pointerLockElement) document.exitPointerLock();
+  setTimeout(() => document.getElementById('item-input').focus(), 100);
+}
+function closeItemCard() {
+  document.getElementById('item-card-modal').classList.remove('active');
+  modalItem = null;
+  if (gameStarted && !pointerLocked) renderer.domElement.requestPointerLock();
+}
+function checkItemAnswer() {
+  const item = modalItem;
+  if (!item) return;
+  const input = document.getElementById('item-input').value.trim().toLowerCase();
+  const fb = document.getElementById('item-feedback');
+  if (input === item.data.name.toLowerCase()) {
+    fb.textContent = '✅ Correct! "' + item.data.name + '"'; fb.className = 'feedback correct';
+    sfx.correct();
+    item.collected = true; collectedItems.add(item.data.name);
+    scene.remove(item.group);
+    document.getElementById('collected-count').textContent = collectedItems.size;
+    updateInventory();
+    if (collectedItems.size === ITEMS_DATA.length) {
+      setTimeout(() => { sfx.win(); document.getElementById('victory-screen').classList.add('active'); }, 600);
+    } else closeItemCard();
+  } else {
+    fb.textContent = '❌ Wrong! Правильно: ' + item.data.name + '. Нажми Cancel.'; fb.className = 'feedback wrong';
+    sfx.wrong();
+  }
+}
+document.getElementById('item-input').addEventListener('keydown', e => {
+  if (e.code === 'Enter') checkItemAnswer();
+  if (e.code === 'Escape') closeItemCard();
+});
+
+function drawMinimap() {
+  const cv = document.getElementById('minimap');
+  if (!cv || !gameStarted) return;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0,0,170,170);
+  const sc = 170/MAP, off = 85;
+  ctx.fillStyle = '#0a0a1a'; ctx.fillRect(0,0,170,170);
+  ctx.fillStyle = 'rgba(100,130,160,0.55)';
+  for (let r=0;r<MAP;r++) for (let c=0;c<MAP;c++) if (walkGrid[r][c]) ctx.fillRect(c*sc+off-sc, r*sc+off-sc, sc, sc);
+  ctx.fillStyle = 'rgba(160,82,45,0.85)';
+  for (let r=0;r<MAP;r++) for (let c=0;c<MAP;c++) if (roofGrid[r][c] > 0) ctx.fillRect(c*sc+off-sc, r*sc+off-sc, sc, sc);
+  ctx.fillStyle = 'rgba(107,78,46,0.9)';
+  BOXES.forEach(b => ctx.fillRect((b.x-b.w/2)*sc+off, (b.z-b.d/2)*sc+off, b.w*sc, b.d*sc));
+  ctx.fillStyle = '#ff4444';
+  ctx.beginPath(); ctx.arc(camera.position.x*sc+off, camera.position.z*sc+off, 4, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#ff4444'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(camera.position.x*sc+off, camera.position.z*sc+off);
+  ctx.lineTo((camera.position.x - Math.sin(yaw)*3)*sc+off, (camera.position.z - Math.cos(yaw)*3)*sc+off); ctx.stroke();
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  if (!renderer) return;
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const time = clock.getElapsedTime();
+  const modalOpen = document.getElementById('item-card-modal').classList.contains('active');
+
+  if (gameStarted && !modalOpen) {
+    const isRunning = keys['ShiftLeft'] || keys['ShiftRight'];
+    const wantCrouch = keys['ControlLeft'] || keys['ControlRight'];
+    if (wantCrouch && !isCrouching) { isCrouching = true; currentEye = EYE_CROUCH; }
+    else if (!wantCrouch && isCrouching) { isCrouching = false; currentEye = EYE_STAND; }
+    const speed = isCrouching ? 3 : (isRunning ? 9 : 5.5);
+    const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+    const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+    const move = new THREE.Vector3();
+    if (keys['KeyW']) move.add(fwd);
+    if (keys['KeyS']) move.sub(fwd);
+    if (keys['KeyA']) move.sub(right);
+    if (keys['KeyD']) move.add(right);
+    const feetY = camera.position.y - currentEye;
+    if (move.length() > 0) {
+      move.normalize().multiplyScalar(speed * dt);
+      if (!blocked(camera.position.x + move.x, camera.position.z, feetY)) camera.position.x += move.x;
+      if (!blocked(camera.position.x, camera.position.z + move.z, feetY)) camera.position.z += move.z;
+    }
+    camera.position.x = Math.max(-HALF+1, Math.min(HALF-1, camera.position.x));
+    camera.position.z = Math.max(-HALF+1, Math.min(HALF-1, camera.position.z));
+    if (keys['Space'] && onGround) { playerVel.y = 7.5; onGround = false; }
+    playerVel.y -= 18 * dt;
+    camera.position.y += playerVel.y * dt;
+    const gh = groundHeight(camera.position.x, camera.position.z, feetY) + currentEye;
+    if (camera.position.y <= gh) { camera.position.y = gh; playerVel.y = 0; onGround = true; }
+    camera.rotation.order = 'YXZ';
+    camera.rotation.y = yaw;
+    camera.rotation.x = pitch;
+
+    currentInteractItem = null;
+    items.forEach(it => {
+      if (it.collected) return;
+      const dx = camera.position.x - it.position.x, dz = camera.position.z - it.position.z;
+      if (Math.sqrt(dx*dx + dz*dz) < PICKUP_RADIUS) currentInteractItem = it;
+    });
+    document.getElementById('interact-hint').classList.toggle('active', !!currentInteractItem);
+    document.getElementById('zone-label').textContent = 'Zone: ' + zoneName(camera.position.x, camera.position.z);
+    drawMinimap();
+  }
+
+  items.forEach(it => {
+    if (it.collected) return;
+    it.group.rotation.y = time*.3;
+    if (it.group.userData.flame) it.group.userData.flame.scale.y = 1 + Math.sin(time*10 + it.bob)*.2;
+    if (it.group.userData.fire) it.group.userData.fire.scale.y = 1 + Math.sin(time*8 + it.bob)*.3;
+  });
+  renderer.render(scene, camera);
+}
+window.addEventListener('resize', () => {
+  if (!renderer) return;
+  const c = document.getElementById('game-container');
+  camera.aspect = c.clientWidth/c.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(c.clientWidth, c.clientHeight);
+});
+</script>
+</body>
+</html>
